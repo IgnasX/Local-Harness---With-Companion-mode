@@ -1,0 +1,4 @@
+# Travels with this checkout. Per-machine endpoint/model still live in
+# ~/.config/local-harness/config.yaml and win only if this file is absent
+# for those keys — this file is merged on top of XDG.
+workspace: vault

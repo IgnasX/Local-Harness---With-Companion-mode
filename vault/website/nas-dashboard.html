@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAS Storage Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --bg-secondary: #1a1a2e;
+      --fg: #e0e0f0;
+      --muted: #6b6b80;
+      --accent: #00d4aa;
+      --accent-secondary: #0066ff;
+      --card: #16213e;
+      --border: #2a3548;
+      --danger: #ff4757;
+      --warning: #ffa502;
+      --success: #00d4aa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Background with subtle animation */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 100% 60% at 20% 20%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 50% at 80% 80%, rgba(0, 102, 255, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.15;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Card styles */
+    .storage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .storage-card:hover {
+      border-color: rgba(0, 212, 170, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* Neon button */
+    .neon-btn {
+      position: relative;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: var(--bg);
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .neon-btn::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4);
+    }
+
+    .neon-btn:hover::before {
+      opacity: 0.1;
+    }
+
+    /* Table styles */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .data-table tr:hover td {
+      background: var(--bg-secondary);
+    }
+
+    /* Status badges */
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .badge-online {
+      background: rgba(0, 212, 170, 0.2);
+      color: var(--accent);
+    }
+
+    .badge-offline {
+      background: rgba(255, 71, 87, 0.2);
+      color: var(--danger);
+    }
+
+    .badge-warning {
+      background: rgba(255, 165, 2, 0.2);
+      color: var(--warning);
+    }
+
+    /* Sidebar */
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-link:hover {
+      background: var(--bg-secondary);
+      color: var(--fg);
+    }
+
+    .sidebar-link.active {
+      background: rgba(0, 212, 170, 0.1);
+      color: var(--accent);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90%;
+      overflow-y: auto;
+      animation: fadeInUp 0.3s ease-out;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .close-modal:hover {
+      color: var(--danger);
+    }
+
+    /* Tab controls */
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.875rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* File list */
+    .file-item {
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin: 0.25rem 0;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .file-item:hover {
+      background: var(--bg-secondary);
+    }
+
+    .file-item.directory {
+      color: var(--accent);
+    }
+
+    .file-item.file {
+      color: var(--fg);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background -->
+  <div class="bg-canvas"></div>
+  <div class="grid-overlay"></div>
+  <div class="noise"></div>
+
+  <!-- Sidebar -->
+  <aside class="fixed left-0 top-0 h-screen w-64 p-6 flex flex-col gap-2">
+    <a href="#" class="sidebar-link active flex items-center gap-2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="9" y1="21" x2="9" y2="21"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="#storage" class="sidebar-link flex items-center gap-2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="9" y1="21" x2="9" y2="21"/>
+      </svg>
+      Storage
+    </a>
+    <a href="#users" class="sidebar-link flex items-center gap-2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="12" y1="2" x2="12" y2="22"/>
+      </svg>
+      Users
+    </a>
+    <a href="#settings" class="sidebar-link flex items-center gap-2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="12" y1="2" x2="12" y2="22"/>
+      </svg>
+      Settings
+    </a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="ml-64 p-6 flex-1 overflow-y-auto">
+    <!-- Header -->
+    <header class="mb-8 animate-fade-in-up">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight">NAS Storage Dashboard</h1>
+          <p class="text-[var(--muted)] mt-1">Local Network Attached Storage Monitor</p>
+        </div>
+        <button class="neon-btn" id="refreshBtn">Refresh</button>
+      </div>
+    </header>
+
+    <!-- Storage Section -->
+    <section id="storage" class="grid gap-6 mb-8 animate-fade-in-up stagger-1">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Capacity -->
+        <div class="storage-card">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-[var(--muted)] text-sm uppercase tracking-wider">Total Capacity</p>
+              <p class="text-2xl font-bold" id="totalCapacity">2.1 TB</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[var(--muted)] text-sm">Used</p>
+              <p class="text-xl font-medium" id="usedCapacity">1.4 TB</p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 66.7%; background: var(--accent);"></div>
+            </div>
+            <p class="text-[var(--muted)] text-xs mt-2" id="usagePercent">66.7% used</p>
+          </div>
+        </div>
+
+        <!-- Available -->
+        <div class="storage-card">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-[var(--muted)] text-sm uppercase tracking-wider">Available</p>
+              <p class="text-2xl font-bold" id="availableCapacity">700 GB</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[var(--muted)] text-sm">Free</p>
+              <p class="text-xl font-medium" id="freePercent">33.3%</p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 33.3%; background: var(--success);"></div>
+            </div>
+            <p class="text-[var(--muted)] text-xs mt-2">33.3% free</p>
+          </div>
+        </div>
+
+        <!-- Uptime -->
+        <div class="storage-card">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-[var(--muted)] text-sm uppercase tracking-wider">Uptime</p>
+              <p class="text-2xl font-bold" id="uptime">12d 04h</p>
+            </div>
+            <span class="badge badge-online" id="statusBadge">Online</span>
+          </div>
+        </div>
+
+        <!-- Transfer Rate -->
+        <div class="storage-card">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-[var(--muted)] text-sm uppercase tracking-wider">Transfer Rate</p>
+              <p class="text-2xl font-bold" id="transferRate">125 MB/s</p>
+            </div>
+            <span class="text-[var(--muted)] text-sm">Peak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storage Details -->
+      <div class="storage-card mt-6 p-6 animate-fade-in-up stagger-2">
+        <h2 class="text-xl font-bold mb-4">Volume Details</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Volume</th>
+              <th>Size</th>
+              <th>Used</th>
+              <th>Free</th>
+              <th>Usage</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="volumeTable">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users" class="grid gap-6 mb-8 animate-fade-in-up stagger-3">
+      <div>
+        <h2 class="text-2xl font-bold mb-4">Connected Users</h2>
+        <p class="text-[var(--muted)] mb-6">Active connections to the NAS</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table w-full">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>IP Address</th>
+              <th>Connected Since</th>
+              <th>Transfer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Settings Section -->
+    <section id="settings" class="grid gap-6 mb-8 animate-fade-in-up stagger-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Notification Settings -->
+        <div class="storage-card p-6">
+          <h3 class="text-xl font-bold mb-4">Notifications</h3>
+          <div class="space-y-4">
+            <label class="flex items-center gap-3">
+              <input type="checkbox" checked class="w-5 h-5 rounded border var(--accent)" id="notify80"/>
+              <span id="notify80Label">Alert when storage > 80%</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" checked class="w-5 h-5 rounded border var(--accent)" id="emailSummary"/>
+              <span id="emailLabel">Email summary daily</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <input type="checkbox" class="w-5 h-5 rounded border var(--muted)" disabled />
+              <span>SMS alerts</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Performance Settings -->
+        <div class="storage-card p-6">
+          <h3 class="text-xl font-bold mb-4">Performance</h3>
+          <div class="space-y-4">
+            <label class="flex items-center gap-3">
+              <select class="px-3 py-2 rounded border var(--border) background var(--bg-secondary) text-[var(--fg)]" id="networkSpeed">
+                <option>Auto-negotiate</option>
+                <option>1 Gbps</option>
+                <option>2.5 Gbps</option>
+                <option>10 Gbps</option>
+              </select>
+              <span>Network Speed</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <select class="px-3 py-2 rounded border var(--border) background var(--bg-secondary) text-[var(--fg)]" id="protocol">
+                <option>Auto</option>
+                <option>SMB 3.0</option>
+                <option>NFS v4</option>
+              </select>
+              <span>Protocol</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 text-center text-[var(--muted)] text-sm">
+    <p>NAS Dashboard • Local Network Monitor • Built for local deployment</p>
+  </footer>
+
+  <!-- Neon accent overlay -->
+  <div class="absolute top-0 right-0 w-96 h-96 bg-[var(--accent)] opacity-20 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Add User Modal -->
+  <div id="addUserModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeModal">&times;</span>
+      <h2 class="text-xl font-bold mb-4">Add New User</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Username</label>
+          <input type="text" id="newUsername" class="w-full px-3 py-2 rounded border var(--border) background var(--bg-secondary) text-[var(--fg)]" placeholder="Enter username">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">IP Address</label>
+          <input type="text" id="newIp" class="w-full px-3 py-2 rounded border var(--border) background var(--bg-secondary) text-[var(--fg)]" placeholder="192.168.1.x">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Transfer Limit</label>
+          <input type="number" id="newLimit" class="w-full px-3 py-2 rounded border var(--border) background var(--bg-secondary) text-[var(--fg)]" placeholder="GB">
+        </div>
+        <div class="flex gap-3">
+          <button class="neon-btn flex-1" id="saveUserBtn">Save User</button>
+          <button class="neon-btn" id="cancelUserBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initial data - would normally come from NAS API
+    const initialVolumes = [
+      { name: 'Volume 1', size: '2.0 TB', used: '1.3 TB', free: '700 GB', usage: '65%', status: 'online' },
+      { name: 'Volume 2', size: '500 GB', used: '350 GB', free: '150 GB', usage: '70%', status: 'warning' },
+      { name: 'Volume 3', size: '1.0 TB', used: '200 GB', free: '800 GB', usage: '20%', status: 'online' }
+    ];
+
+    const initialUsers = [
+      { name: 'admin', ip: '192.168.1.50', since: '02:30 PM', transfer: '2.3 GB', status: 'online' },
+      { name: 'user01', ip: '192.168.1.52', since: '03:15 PM', transfer: '842 MB', status: 'online' },
+      { name: 'user02', ip: '192.168.1.55', since: '01:45 PM', transfer: '1.2 GB', status: 'online' },
+      { name: 'guest', ip: '192.168.1.88', since: '04:02 PM', transfer: '128 MB', status: 'offline' }
+    ];
+
+    // Update UI from data
+    function updateStorageUI() {
+      document.getElementById('totalCapacity').textContent = '2.1 TB';
+      document.getElementById('usedCapacity').textContent = '1.4 TB';
+      document.getElementById('availableCapacity').textContent = '700 GB';
+      document.getElementById('freePercent').textContent = '33.3%';
+      document.getElementById('usagePercent').textContent = '66.7% used';
+      document.getElementById('uptime').textContent = '12d 04h';
+      document.getElementById('transferRate').textContent = '125 MB/s';
+      document.getElementById('statusBadge').className = 'badge badge-online';
+      document.getElementById('statusBadge').textContent = 'Online';
+    }
+
+    function populateVolumeTable() {
+      const tbody = document.getElementById('volumeTable');
+      tbody.innerHTML = '';
+      initialVolumes.forEach((vol, index) => {
+        const tr = document.createElement('tr');
+        const statusClass = vol.status === 'online' ? 'badge-online' : vol.status === 'warning' ? 'badge-warning' : 'badge-offline';
+        tr.innerHTML = `
+          <td>${vol.name}</td>
+          <td>${vol.size}</td>
+          <td>${vol.used}</td>
+          <td>${vol.free}</td>
+          <td>${vol.usage}</td>
+          <td><span class="badge ${statusClass}">${vol.status.charAt(0).toUpperCase() + vol.status.slice(1)}</span></td>
+        `;
+        tr.className = `stagger-${index + 1}`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function populateUsersTable() {
+      const tbody = document.getElementById('usersTable');
+      tbody.innerHTML = '';
+      initialUsers.forEach((user, index) => {
+        const statusClass = user.status === 'online' ? 'badge-online' : user.status === 'offline' ? 'badge-offline' : 'badge-warning';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${user.name}</td>
+          <td>${user.ip}</td>
+          <td>${user.since}</td>
+          <td>${user.transfer}</td>
+          <td><span class="badge ${statusClass}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span></td>
+        `;
+        tr.className = `stagger-${index + 4}`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Modal functionality
+    function openAddUserModal() {
+      document.getElementById('addUserModal').style.display = 'flex';
+    }
+
+    function closeAddUserModal() {
+      document.getElementById('addUserModal').style.display = 'none';
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closeAddUserModal);
+    document.getElementById('cancelUserBtn').addEventListener('click', closeAddUserModal);
+
+    // Close modal on outside click
+    document.getElementById('addUserModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('addUserModal')) {
+        closeAddUserModal();
+      }
+    });
+
+    // Save user
+    document.getElementById('saveUserBtn').addEventListener('click', () => {
+      const username = document.getElementById('newUsername').value || 'newuser';
+      const ip = document.getElementById('newIp').value || '192.168.1.100';
+      
+      const newUser = {
+        name: username,
+        ip: ip,
+        since: new Date().toLocaleTimeString(),
+        transfer: '0 MB',
+        status: 'online'
+      };
+
+      initialUsers.push(newUser);
+      populateUsersTable();
+      closeAddUserModal();
+      
+      // Clear inputs
+      document.getElementById('newUsername').value = '';
+      document.getElementById('newIp').value = '';
+    });
+
+    // Tab navigation
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Update active tab button
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Show corresponding content
+        const tabId = btn.getAttribute('data-tab');
+        tabContents.forEach(content => {
+          content.style.display = 'none';
+          if (content.id === tabId) {
+            content.style.display = 'block';
+          }
+        });
+      });
+    });
+
+    // Initial setup
+    document.addEventListener('DOMContentLoaded', () => {
+      updateStorageUI();
+      populateVolumeTable();
+      populateUsersTable();
+
+      // Refresh button
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        // Simulate refresh
+        document.getElementById('usagePercent').textContent = Math.round(Math.random() * 100) + '% used';
+        document.getElementById('transferRate').textContent = (Math.random() * 200 + 50).toFixed(0) + ' MB/s';
+        alert('Dashboard refreshed!');
+      });
+
+      // Add user button
+      document.querySelector('.sidebar-link:last-child').parentElement.insertAdjacentHTML('beforeend', `
+        <a href="#" id="addUserLink" class="sidebar-link flex items-center gap-2 mt-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Add User
+        </a>
+      `);
+
+      document.getElementById('addUserLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        openAddUserModal();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NICO · companion</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+  <link rel="stylesheet" href="/companion/companion.css" />
+</head>
+<body>
+  <div class="stage" aria-hidden="true">
+    <div class="vista"></div>
+    <div class="grain"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <div class="app">
+    <header class="hud win">
+      <div class="brand">
+        <img class="brand-face" src="/companion/moods/idle.jpg" alt="" />
+        <div>
+          <div class="name" id="heroName">NICO</div>
+          <div class="sub">alley philosopher</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="dd" id="backendDd">
+          <button type="button" class="dd-btn" id="backendBtn" title="Inference backend">backend</button>
+        </div>
+        <div class="dd" id="modelDd">
+          <button type="button" class="dd-btn" id="modelBtn">— select —</button>
+        </div>
+        <button type="button" class="pix" id="mountBtn" title="Load the selected model">Mount</button>
+        <button type="button" class="pix" id="ejectBtn" title="Unload model from RAM">Eject</button>
+        <span class="mount" id="mountHint">idle</span>
+        <span class="dot" id="liveDot" title="server"></span>
+        <button type="button" class="pix gold" id="optBtn">Options</button>
+        <a class="pix" href="/">HUD</a>
+      </div>
+    </header>
+
+    <main class="stage-grid">
+      <section class="portrait-col">
+        <div class="portrait-frame win">
+          <div class="portrait-inner">
+            <img id="portrait" src="/companion/moods/idle.jpg" alt="Nico" />
+            <video id="idleVid" src="/companion/idle.mp4" poster="/companion/moods/idle.jpg" autoplay muted loop playsinline></video>
+          </div>
+          <div class="nametag">
+            <span id="nameTag">NICO</span>
+            <span class="mood-chip" id="moodChip">idle</span>
+          </div>
+        </div>
+        <p class="hint" id="serverHint">scanning local models…</p>
+      </section>
+
+      <section class="dialog-col">
+        <div class="dialog win" id="dialog" aria-live="polite">
+          <div class="dialog-head">
+            <span class="who" id="who">★ NICO</span>
+            <span class="clock" id="clock">--:--:--</span>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="composer win">
+      <div class="attach-strip" id="attachStrip" hidden></div>
+      <form class="term" id="form" autocomplete="off">
+        <label class="prompt" for="input" id="promptLabel">NICO&gt;_</label>
+        <input id="input" type="text" maxlength="2000" placeholder="say something…" autofocus />
+        <input id="fileInput" type="file" hidden accept="image/*,video/*,.pdf,application/pdf,.mp4,.webm,.mov,.mkv,.avi,.m4v" multiple />
+        <button type="button" class="pix" id="attachBtn" title="Attach image or video">Attach</button>
+        <button type="button" class="pix stop" id="stopBtn" hidden>Stop</button>
+        <button type="submit" class="pix gold" id="sayBtn">Say</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="dd-list win" id="backendList" hidden></div>
+  <div class="dd-list win" id="modelList" hidden></div>
+
+  <aside class="menu win" id="menu" hidden>
+    <div class="menu-head">
+      <span>OPTIONS</span>
+      <button type="button" class="pix" id="closeOpt">Close</button>
+    </div>
+    <label>Call him
+      <input id="optName" type="text" maxlength="24" />
+    </label>
+    <label>He calls you
+      <input id="optUser" type="text" maxlength="24" />
+    </label>
+    <label>Snark
+      <select id="optSnark">
+        <option value="mild">mild</option>
+        <option value="classic" selected>classic</option>
+        <option value="nuclear">nuclear</option>
+      </select>
+    </label>
+    <label>Verbosity
+      <select id="optVerb">
+        <option value="terse">terse</option>
+        <option value="normal" selected>normal</option>
+        <option value="ramble">ramble</option>
+      </select>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="optAuto" checked />
+      <span>Auto mood from replies</span>
+    </label>
+    <label>Locked mood
+      <select id="optLock"></select>
+    </label>
+    <label>Temperature
+      <input id="optTemp" type="range" min="0.2" max="1.4" step="0.05" value="0.9" />
+      <span id="tempVal">0.90</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="optCatch" checked />
+      <span>Catchphrases</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="optTts" />
+      <span>Speak replies (local TTS)</span>
+    </label>
+    <div class="menu-actions">
+      <button type="button" class="pix" id="newChat">New chat</button>
+    </div>
+    <div class="mood-grid-label">Moods</div>
+    <div class="mood-grid" id="moodGrid"></div>
+  </aside>
+
+  <script src="/companion/companion.js"></script>
+</body>
+</html>

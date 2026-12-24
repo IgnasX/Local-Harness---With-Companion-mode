@@ -1,0 +1,9 @@
+{
+  "id": "local-harness",
+  "name": "Linux Traveller",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Chat with local-harness (LM Studio / Ollama / llama.cpp) from this vault. Uses the current note as context.",
+  "author": "local-harness",
+  "isDesktopOnly": true
+}

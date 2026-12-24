@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Start Linux Traveller HUD on this machine and open the local browser.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+PYTHON="${PYTHON:-python3}"
+
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+  echo "Python 3.11+ is required to run Linux Traveller." >&2
+  exit 1
+fi
+
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/local-harness/config.yaml"
+if [[ ! -f "$CFG" ]]; then
+  "$PYTHON" -m harness init || true
+fi
+
+PORT="$("$PYTHON" - <<'PY'
+from harness.config import DEFAULT_WEB_PORT, load
+try:
+    print(int(load().web_port or DEFAULT_WEB_PORT))
+except Exception:
+    print(DEFAULT_WEB_PORT)
+PY
+)"
+URL="http://127.0.0.1:${PORT}"
+already="$("$PYTHON" - <<PY
+import urllib.request
+try:
+    urllib.request.urlopen("$URL/", timeout=0.5)
+    print("yes")
+except Exception:
+    print("no")
+PY
+)"
+
+open_hud() {
+  "$PYTHON" - <<PY
+import webbrowser
+webbrowser.open("$URL")
+PY
+}
+
+if [[ "$already" == "yes" ]]; then
+  open_hud
+  exit 0
+fi
+
+# Port may be held by a Ctrl-Z'd or wedged HUD that does not speak HTTP.
+# `harness web` reclaims those before bind.
+exec "$PYTHON" -m harness web --host 127.0.0.1 --open

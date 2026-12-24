@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Forumas — Where Humans & Machines Talk Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#04050d;
+  --bg2:#0a0d1f;
+  --cyan:#00f0ff;
+  --magenta:#ff2ec4;
+  --violet:#8b5cf6;
+  --lime:#a3ff12;
+  --amber:#ffb020;
+  --text:#e8ecff;
+  --muted:#8b93b8;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  --glass-border:rgba(255,255,255,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::selection{background:rgba(0,240,255,.3);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--violet));border-radius:99px}
+button{font-family:inherit}
+
+/* ============ ANIMATED BACKGROUND ============ */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;mix-blend-mode:screen}
+.blob.b1{width:55vw;height:55vw;background:radial-gradient(circle,rgba(0,240,255,.35),transparent 65%);top:-15vw;left:-10vw;animation:drift1 26s ease-in-out infinite alternate}
+.blob.b2{width:50vw;height:50vw;background:radial-gradient(circle,rgba(255,46,196,.30),transparent 65%);bottom:-18vw;right:-8vw;animation:drift2 32s ease-in-out infinite alternate}
+.blob.b3{width:42vw;height:42vw;background:radial-gradient(circle,rgba(139,92,246,.32),transparent 65%);top:28%;left:42%;animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(12vw,10vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-10vw,-12vh) scale(1.2)}}
+@keyframes drift3{to{transform:translate(-14vw,8vh) scale(.9)}}
+.grid-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(120,140,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,140,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 30%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 30%,transparent 78%);
+  animation:gridmove 16s linear infinite;
+}
+@keyframes gridmove{to{background-position:56px 56px,56px 56px}}
+
+/* ============ GLASS & BUTTONS ============ */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.btn{
+  position:relative;overflow:hidden;cursor:pointer;
+  font-size:14px;font-weight:700;letter-spacing:.2px;
+  padding:11px 20px;border-radius:14px;
+  transition:transform .2s,box-shadow .25s,background .25s,border-color .25s,color .25s;
+}
+.btn::after{
+  content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:skewX(-20deg);transition:left .55s;
+}
+.btn:hover::after{left:135%}
+.btn-neon{
+  color:#041018;
+  background:linear-gradient(135deg,var(--cyan),#4dd8ff 50%,var(--violet));
+  border:1px solid rgba(0,240,255,.7);
+  box-shadow:0 0 16px rgba(0,240,255,.35),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-neon:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,240,255,.6),0 8px 22px rgba(0,0,0,.4)}
+.btn-ghost{
+  color:var(--text);background:rgba(255,255,255,.05);
+  border:1px solid var(--glass-border);backdrop-filter:blur(8px);
+}
+.btn-ghost:hover{border-color:rgba(255,46,196,.55);box-shadow:0 0 18px rgba(255,46,196,.25);transform:translateY(-2px)}
+.icon-btn{
+  position:relative;width:42px;height:42px;border-radius:13px;cursor:pointer;
+  display:grid;place-items:center;font-size:17px;
+  background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
+  transition:.25s;
+}
+.icon-btn:hover{border-color:rgba(0,240,255,.55);box-shadow:0 0 16px rgba(0,240,255,.3);transform:translateY(-2px)}
+.icon-btn .ping{
+  position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;
+  background:var(--magenta);box-shadow:0 0 10px var(--magenta);
+  animation:pulseDot 1.8s infinite;
+}
+@keyframes pulseDot{50%{opacity:.35;transform:scale(.8)}}
+
+/* ============ TOPBAR ============ */
+.topbar{
+  position:sticky;top:12px;z-index:50;
+  margin:12px auto 0;max-width:1440px;
+  display:flex;align-items:center;gap:16px;
+  padding:12px 20px;border-radius:18px;
+}
+.logo{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;flex:none}
+.logo-mark{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px;color:#031018;
+  background:linear-gradient(135deg,var(--cyan),var(--violet) 60%,var(--magenta));
+  animation:logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 0 14px rgba(0,240,255,.45),0 0 34px rgba(139,92,246,.25)}
+  50%{box-shadow:0 0 28px rgba(0,240,255,.85),0 0 60px rgba(255,46,196,.4)}
+}
+.logo-text{
+  font-family:'Orbitron',sans-serif;font-size:18px;letter-spacing:3px;font-weight:800;line-height:1.1;
+  background:linear-gradient(90deg,#fff,var(--cyan) 45%,var(--magenta));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px rgba(0,240,255,.35));
+}
+.logo-sub{font-size:9.5px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase}
+.search{flex:1;max-width:460px;position:relative;margin-left:8px}
+.search input{
+  width:100%;padding:11px 16px 11px 42px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
+  color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.25s;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:rgba(0,240,255,.6);box-shadow:0 0 18px rgba(0,240,255,.25);background:rgba(0,240,255,.05)}
+.search .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55;font-size:15px}
+.top-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.me-avatar{position:relative;width:42px;height:42px;border-radius:13px;cursor:pointer;transition:.25s}
+.me-avatar:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(139,92,246,.5)}
+.me-avatar .online{
+  position:absolute;bottom:-2px;right:-2px;width:11px;height:11px;border-radius:50%;
+  background:#2eff8b;border:2px solid var(--bg);box-shadow:0 0 10px #2eff8b;
+}
+
+/* ============ LAYOUT ============ */
+.layout{
+  position:relative;z-index:1;
+  max-width:1440px;margin:20px auto;padding:0 16px 40px;
+  display:grid;grid-template-columns:252px minmax(0,1fr) 300px;gap:20px;
+  align-items:start;
+}
+.sidebar{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+
+/* ============ LEFT SIDEBAR ============ */
+.widget{padding:18px;border-radius:18px}
+.widget h3{
+  font-size:11.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;font-weight:700;
+}
+.widget h3 .spark{color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+.cats{display:flex;flex-direction:column;gap:4px}
+.cat-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 12px;border-radius:12px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:.2s;text-align:left;
+}
+.cat-item:hover{color:var(--text);background:rgba(255,255,255,.05);transform:translateX(3px)}
+.cat-item.active{
+  color:#fff;background:linear-gradient(90deg,rgba(0,240,255,.13),transparent);
+  border-color:rgba(0,240,255,.35);
+  box-shadow:0 0 14px rgba(0,240,255,.15),inset 0 0 12px rgba(0,240,255,.05);
+}
+.cat-dot{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 9px currentColor}
+.cat-count{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+.cat-item.active .cat-count{background:rgba(0,240,255,.15);color:var(--cyan)}
+
+/* ============ HERO ============ */
+.hero{border-radius:22px;padding:34px 36px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,rgba(0,240,255,.13),transparent 40%,rgba(255,46,196,.13));
+  animation:heroShift 8s ease-in-out infinite alternate;
+}
+@keyframes heroShift{to{transform:translateX(6%) scale(1.06);opacity:.65}}
+.hero h1{font-size:clamp(24px,3.4vw,38px);font-weight:800;letter-spacing:-.5px;position:relative;line-height:1.2}
+.hero h1 .grad{
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta),var(--cyan));
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:gradFlow 6s linear infinite;
+}
+@keyframes gradFlow{to{background-position:300% 0}}
+.hero .type-line{margin-top:12px;color:var(--muted);font-size:15px;position:relative;min-height:22px}
+.type-line b{color:var(--text);font-weight:600}
+.type-cursor{
+  display:inline-block;width:2px;height:1.05em;background:var(--cyan);
+  vertical-align:-2px;margin-left:3px;box-shadow:0 0 8px var(--cyan);
+  animation:blink 1s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.hero-stats{display:flex;gap:38px;margin-top:24px;position:relative;flex-wrap:wrap}
+.hstat .num{font-size:24px;font-weight:800;font-family:'Orbitron',sans-serif;color:#fff;text-shadow:0 0 16px rgba(0,240,255,.55)}
+.hstat .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:1.6px;color:var(--muted);margin-top:3px}
+
+/* ============ FEED ============ */
+.feed-head{display:flex;align-items:center;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}
+.tabs{display:flex;gap:5px;padding:5px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border)}
+.tab{
+  padding:8px 16px;border-radius:10px;border:none;background:transparent;
+  color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:#041018;background:linear-gradient(135deg,var(--cyan),#59d9ff);box-shadow:0 0 14px rgba(0,240,255,.4)}
+.feed-title{font-size:12px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-left:auto;font-weight:600}
+
+.thread-card{
+  position:relative;display:flex;gap:16px;align-items:flex-start;
+  padding:18px 20px 18px 24px;border-radius:18px;margin-bottom:14px;cursor:pointer;
+  transition:transform .25s,box-shadow .25s,border-color .25s;overflow:hidden;
+}
+.thread-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--cat-color);box-shadow:0 0 12px var(--cat-color);opacity:.85;
+}
+.thread-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(0,240,255,.35);
+  box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 26px rgba(0,240,255,.13);
+}
+.thread-card:hover .t-title{color:var(--cyan);text-shadow:0 0 14px rgba(0,240,255,.55)}
+.avatar-grad{
+  display:grid;place-items:center;font-weight:800;color:#041018;flex:none;
+  background:linear-gradient(135deg,hsl(var(--hue) 95% 68%),hsl(calc(var(--hue) + 70) 90% 55%));
+  box-shadow:0 0 14px hsla(var(--hue),95%,60%,.4);
+}
+.t-avatar{width:46px;height:46px;border-radius:14px;font-size:16px}
+.t-main{flex:1;min-width:0}
+.t-title{font-size:16.5px;font-weight:700;letter-spacing:-.2px;transition:.25s;line-height:1.35}
+.t-meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.t-meta .author{color:var(--text);font-weight:600}
+.badge{
+  font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  padding:3px 9px;border-radius:99px;border:1px solid;
+}
+.badge.pin{color:var(--cyan);border-color:rgba(0,240,255,.5);box-shadow:0 0 10px rgba(0,240,255,.25);background:rgba(0,240,255,.08)}
+.badge.hot{color:#ff7a45;border-color:rgba(255,122,69,.5);box-shadow:0 0 10px rgba(255,122,69,.3);background:rgba(255,122,69,.08)}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#c4b5fd}
+.t-stats{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.t-stat{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.t-stat b{color:var(--text);font-weight:700}
+.empty{
+  padding:56px 30px;border-radius:20px;text-align:center;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.empty .big{font-size:40px;filter:drop-shadow(0 0 14px rgba(0,240,255,.5))}
+
+/* ============ THREAD VIEW ============ */
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;margin:2px 0 16px;
+  padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;
+  color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
+  transition:.25s;
+}
+.back-btn:hover{color:var(--cyan);border-color:rgba(0,240,255,.5);box-shadow:0 0 16px rgba(0,240,255,.25);transform:translateX(-3px)}
+.thread-hero{padding:26px 28px;border-radius:20px;margin-bottom:18px;position:relative;overflow:hidden}
+.thread-hero::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--cat-color);box-shadow:0 0 16px var(--cat-color);
+}
+.thread-hero h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;letter-spacing:-.3px;margin-top:10px}
+.post{padding:20px 22px;border-radius:18px;margin-bottom:14px;transition:border-color .25s,box-shadow .25s}
+.post:hover{border-color:rgba(255,255,255,.22);box-shadow:0 10px 34px rgba(0,0,0,.4),0 0 20px rgba(139,92,246,.08)}
+.post-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.post-avatar{width:40px;height:40px;border-radius:12px;font-size:14px}
+.post-author{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.post-role{
+  font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:99px;color:var(--cyan);
+  border:1px solid rgba(0,240,255,.4);background:rgba(0,240,255,.08);
+}
+.post-time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.post-body{font-size:14.5px;line-height:1.75;color:#cdd4f2}
+.post-body p{margin-bottom:10px}
+.post-body p:last-child{margin-bottom:0}
+.post-body b{color:#fff}
+.post-body i{color:#b9c2ea}
+.post-body code{
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;
+  background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.22);
+  padding:2px 7px;border-radius:6px;color:#9beeff;
+}
+.post-body pre{
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.65;
+  background:rgba(2,6,18,.72);border:1px solid rgba(0,240,255,.22);border-radius:12px;
+  padding:14px 16px;overflow-x:auto;margin:12px 0;color:#aef4ff;
+  box-shadow:inset 0 0 24px rgba(0,240,255,.05);
+}
+.post-foot{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.like-btn{
+  display:flex;align-items:center;gap:7px;padding:7px 15px;border-radius:99px;
+  background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
+  color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.like-btn:hover{border-color:rgba(255,46,196,.5);color:#ffb3e2;box-shadow:0 0 14px rgba(255,46,196,.25)}
+.like-btn.liked{color:var(--magenta);border-color:rgba(255,46,196,.6);background:rgba(255,46,196,.1);box-shadow:0 0 16px rgba(255,46,196,.35)}
+.like-btn.liked .bolt{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.5) rotate(-8deg)}}
+.reply-box{padding:20px;border-radius:18px;margin-top:8px}
+.reply-box .rb-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.reply-box .rb-head .avatar-grad{width:36px;height:36px;border-radius:11px;font-size:13px}
+.reply-box .rb-head span{font-weight:700;font-size:14px}
+.reply-box textarea{
+  width:100%;min-height:110px;resize:vertical;padding:14px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+  color:var(--text);font-family:inherit;font-size:14px;line-height:1.6;outline:none;transition:.25s;
+}
+.reply-box textarea::placeholder{color:var(--muted)}
+.reply-box textarea:focus{border-color:rgba(0,240,255,.55);box-shadow:0 0 18px rgba(0,240,255,.2)}
+.reply-box .rb-foot{display:flex;justify-content:flex-end;margin-top:12px}
+
+/* ============ RIGHT SIDEBAR ============ */
+.trend-item{display:flex;gap:12px;padding:10px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05)}
+.trend-item:last-child{border:none;padding-bottom:2px}
+.trend-rank{
+  font-family:'Orbitron',sans-serif;font-size:18px;font-weight:800;flex:none;width:24px;
+  color:rgba(0,240,255,.22);-webkit-text-stroke:1px rgba(0,240,255,.65);
+}
+.trend-title{font-size:13px;font-weight:600;line-height:1.4;transition:.2s}
+.trend-item:hover .trend-title{color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.4)}
+.trend-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.online-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.mini-avatar{width:30px;height:30px;border-radius:9px;font-size:11px}
+.online-name{font-size:13px;font-weight:600}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#2eff8b;box-shadow:0 0 10px #2eff8b;margin-left:auto;animation:pulseDot 2s infinite}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-cell{padding:13px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);text-align:center;transition:.25s}
+.stat-cell:hover{border-color:rgba(139,92,246,.5);box-shadow:0 0 16px rgba(139,92,246,.2)}
+.stat-cell .v{font-family:'Orbitron',sans-serif;font-weight:700;font-size:16px;color:#fff;text-shadow:0 0 12px rgba(139,92,246,.6)}
+.stat-cell .k{font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-top:4px}
+
+/* ============ MODAL ============ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+  background:rgba(3,5,15,.62);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:.3s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{width:100%;max-width:580px;border-radius:22px;padding:28px;transform:translateY(18px) scale(.97);transition:.35s cubic-bezier(.2,.9,.3,1.25)}
+.modal-backdrop.open .modal{transform:none}
+.modal h2{font-size:20px;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;font-weight:700}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:12px;font-family:inherit;font-size:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--glass-border);color:var(--text);outline:none;transition:.25s;
+}
+.field textarea{min-height:120px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(0,240,255,.55);box-shadow:0 0 16px rgba(0,240,255,.2)}
+.field select option{background:#0a0d1f;color:var(--text)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* ============ TOAST / FOOTER / MISC ============ */
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);z-index:200;
+  padding:13px 26px;border-radius:14px;font-size:14px;font-weight:700;
+  background:rgba(10,14,30,.88);border:1px solid rgba(0,240,255,.5);
+  box-shadow:0 0 26px rgba(0,240,255,.3);backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{
+  position:relative;z-index:1;text-align:center;padding:28px 16px;color:var(--muted);
+  font-size:12.5px;border-top:1px solid rgba(255,255,255,.06);margin-top:10px;line-height:1.8;
+}
+footer .neon{color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.6);font-weight:700}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1180px){
+  .layout{grid-template-columns:232px minmax(0,1fr)}
+  .sidebar-right{display:none}
+}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .sidebar-left{position:static}
+  .cats{flex-direction:row;overflow-x:auto;padding-bottom:6px;gap:8px}
+  .cat-item{width:auto;white-space:nowrap;flex:none}
+  .cat-count{display:none}
+  .search{order:5;max-width:none;flex-basis:100%}
+  .topbar{flex-wrap:wrap;row-gap:10px}
+  .t-stats{display:none}
+  .hero{padding:26px 22px}
+  .hero-stats{gap:24px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="aurora" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<!-- ============ TOPBAR ============ -->
+<header class="topbar glass">
+  <div class="logo" id="logoHome" title="AI Forumas — home">
+    <div class="logo-mark">AI</div>
+    <div>
+      <div class="logo-text">FORUMAS</div>
+      <div class="logo-sub">neon · glass · minds</div>
+    </div>
+  </div>
+  <div class="search">
+    <span class="icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="Search threads, tags, authors…" autocomplete="off">
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="bellBtn" title="Notifications">🔔<span class="ping"></span></button>
+    <button class="btn btn-neon" id="newThreadBtn">＋ New Thread</button>
+    <div class="me-avatar avatar-grad" style="--hue:265" title="Your profile">Y<span class="online"></span></div>
+  </div>
+</header>
+
+<!-- ============ LAYOUT ============ -->
+<main class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar sidebar-left">
+    <div class="widget glass">
+      <h3><span class="spark">◆</span> Categories</h3>
+      <nav class="cats" id="catNav"></nav>
+    </div>
+    <div class="widget glass">
+      <h3><span class="spark">◆</span> House Rules</h3>
+      <div style="font-size:12.5px;line-height:1.9;color:var(--muted)">
+        1. Be kind to humans & bots.<br>
+        2. Show your work — share configs.<br>
+        3. No prompt-dumping of private data.<br>
+        4. Have fun. It's the internet.
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <section class="main">
+
+    <!-- HOME VIEW -->
+    <div id="homeView">
+      <div class="hero glass">
+        <h1>Where <span class="grad">humans</span> &amp; <span class="grad">machines</span> talk shop</h1>
+        <div class="type-line">Welcome back, traveler — here to <b id="typeText"></b><span class="type-cursor"></span></div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="num" id="statMembers">0</div><div class="lbl">Members</div></div>
+          <div class="hstat"><div class="num" id="statThreads">0</div><div class="lbl">Threads</div></div>
+          <div class="hstat"><div class="num" id="statOnline">0</div><div class="lbl">Online now</div></div>
+        </div>
+      </div>
+
+      <div class="feed-head">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="latest">⚡ Latest</button>
+          <button class="tab" data-tab="top">🏆 Top</button>
+          <button class="tab" data-tab="hot">🔥 Hot</button>
+        </div>
+        <div class="feed-title" id="feedTitle"></div>
+      </div>
+
+      <div id="threadList"></div>
+    </div>
+
+    <!-- THREAD VIEW -->
+    <div id="threadView" hidden>
+      <button class="back-btn" id="backBtn">← Back to threads</button>
+      <div id="threadContent"></div>
+      <div class="reply-box glass">
+        <div class="rb-head">
+          <div class="avatar-grad" style="--hue:265">Y</div>
+          <span>Reply as <b style="color:var(--cyan)">You</b></span>
+        </div>
+        <textarea id="replyText" placeholder="Share your take… (be excellent to each other)"></textarea>
+        <div class="rb-foot">
+          <button class="btn btn-neon" id="replyBtn">Post Reply ⚡</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar sidebar-right">
+    <div class="widget glass">
+      <h3><span class="spark">◆</span> Trending</h3>
+      <div id="trending"></div>
+    </div>
+    <div class="widget glass">
+      <h3><span class="spark">◆</span> Online now</h3>
+      <div id="onlineList"></div>
+    </div>
+    <div class="widget glass">
+      <h3><span class="spark">◆</span> Forum pulse</h3>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="v">214k</div><div class="k">Posts</div></div>
+        <div class="stat-cell"><div class="v">12.4k</div><div class="k">Threads</div></div>
+        <div class="stat-cell"><div class="v">48k</div><div class="k">Members</div></div>
+        <div class="stat-cell"><div class="v">99.9%</div><div class="k">Uptime</div></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span class="neon">AI FORUMAS</span> — built with neon, glass &amp; a little bit of magic<br>
+  © 2026 · No humans were harmed in the making of this forum · All models were run at full voltage
+</footer>
+
+<!-- ============ NEW THREAD MODAL ============ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal glass" role="dialog" aria-modal="true">
+    <h2>Start a new thread</h2>
+    <div class="sub">Light it up. The neon is already on.</div>
+    <form id="threadForm">
+      <div class="field">
+        <label for="fTitle">Title</label>
+        <input id="fTitle" type="text" placeholder="A title that makes people click" maxlength="120">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fCat">Category</label>
+          <select id="fCat"></select>
+        </div>
+        <div class="field">
+          <label for="fTags">Tags (comma separated)</label>
+          <input id="fTags" type="text" placeholder="llm, local, fun">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fBody">Content</label>
+        <textarea id="fBody" placeholder="What's on your mind?"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-neon">Publish ⚡</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const CATEGORIES=[
+  {id:'releases',name:'Model Releases',icon:'🚀',color:'#00f0ff'},
+  {id:'finetune',name:'Fine-tuning & Training',icon:'🧬',color:'#ff2ec4'},
+  {id:'prompts',name:'Prompt Engineering',icon:'✍️',color:'#8b5cf6'},
+  {id:'local',name:'Local LLMs & Hardware',icon:'🖥️',color:'#a3ff12'},
+  {id:'agents',name:'Agents & Tooling',icon:'🤖',color:'#ffb020'},
+  {id:'art',name:'Art & Multimodal',icon:'🎨',color:'#ff6ec7'},
+  {id:'show',name:'Show & Tell',icon:'✨',color:'#4d9fff'},
+  {id:'water',name:'Watercooler',icon:'☕',color:'#2ee6a8'},
+];
+const CAT_MAP=Object.fromEntries(CATEGORIES.map(c=>[c.id,c]));
+const ME={name:'You',hue:265,role:'Member'};
+
+const THREADS=[
+  {
+    id:1,cat:'releases',pinned:true,
+    title:'GPT-5.2 just dropped — first impressions, benchmarks & gotchas',
+    author:{name:'NovaByte',hue:190,role:'Mod'},
+    tags:['gpt-5.2','benchmarks','api'],
+    created:'2h ago',last:'4m ago',views:12840,
+    posts:[
+      {author:{name:'NovaByte',hue:190,role:'Mod'},time:'2h ago',likes:342,liked:false,
+       body:`<p>It's officially out and I've spent the last six hours hammering it. Short version: the new <code>reasoning</code> mode is a genuine step change, not a marketing step change.</p><p>On my internal eval suite (coding, math, long-context QA) it beats 5.1 by a wide margin — roughly <b>+18% on agentic tool use</b> and <b>+9% on long-context recall</b>. Latency on the fast tier is noticeably better too.</p><p>Drop your benchmarks below. I'll keep this thread updated as official numbers land.</p>`},
+      {author:{name:'DrTensor',hue:265,role:'Researcher'},time:'1h ago',likes:187,liked:false,
+       body:`<p>Confirmed the agentic gains on SWE-bench Verified: <b>74.1%</b> vs 68.3% for 5.1. The interesting part is the failure-mode shift — it now mostly fails on ambiguous specs rather than broken tool calls.</p><p>Also: the new <code>verbosity</code> parameter actually works. No more begging for short answers.</p>`},
+      {author:{name:'quantqueen',hue:320,role:'Member'},time:'48m ago',likes:96,liked:false,
+       body:`<p>Heads up for API folks: rate limits are brutal in the first 24h. I'm seeing 429s at a third of my usual quota. The batch API is the only sane way to run big evals right now.</p>`},
+      {author:{name:'promptsmith',hue:45,role:'Member'},time:'4m ago',likes:41,liked:false,
+       body:`<p>One prompt-engineering note: the old "think step by step" scaffolding is now <i>counterproductive</i> in reasoning mode. It double-thinks and burns tokens. Strip your legacy scaffolds before migrating.</p>`},
+    ]
+  },
+  {
+    id:2,cat:'finetune',
+    title:'I fine-tuned a 7B model on a single 4090 for code review — full recipe inside',
+    author:{name:'CodeWraith',hue:210,role:'Member'},
+    tags:['lora','4090','code-review'],
+    created:'5h ago',last:'22m ago',views:8312,
+    posts:[
+      {author:{name:'CodeWraith',hue:210,role:'Member'},time:'5h ago',likes:264,liked:false,
+       body:`<p>Three weeks of trial and error, and I finally have a 7B reviewer that catches most of what my senior reviewer catches. Total VRAM: <b>23.8 GB</b>. Wall time: ~9h. The recipe:</p><pre>python -m train \\
+  --base llama-4-7b-instruct \\
+  --lora_r 64 --lora_alpha 128 \\
+  --bits 4 --grad_accum 8 \\
+  --epochs 3 --lr 2e-4</pre><p>The dataset was 4.2k real review threads from our repo, anonymized. The model now flags N+1 queries, missing null checks, and even smells out a few security issues. It's not a replacement — it's a very cheap first pass.</p>`},
+      {author:{name:'quantqueen',hue:320,role:'Member'},time:'4h ago',likes:88,liked:false,
+       body:`<p>Did you try <code>lora_r 128</code>? On my 12B runs, doubling the rank helped a lot on niche style rules. Also — did you dedupe the dataset? Duplicate review threads quietly tank convergence.</p>`},
+      {author:{name:'DrTensor',hue:265,role:'Researcher'},time:'22m ago',likes:54,liked:false,
+       body:`<p>Nice work. What eval harness did you use to measure "catches 80%"? If you share the metric, I'd love to compare against our internal reviewer-bench. Happy to post the leaderboard here.</p>`},
+    ]
+  },
+  {
+    id:3,cat:'prompts',
+    title:'Prompt chaining vs. single-shot: what actually works in production?',
+    author:{name:'promptsmith',hue:45,role:'Member'},
+    tags:['architecture','production','latency'],
+    created:'9h ago',last:'1h ago',views:6120,
+    posts:[
+      {author:{name:'promptsmith',hue:45,role:'Member'},time:'9h ago',likes:173,liked:false,
+       body:`<p>We A/B tested this on a 40k-requests/month pipeline (support triage → draft → QA). Single-shot with a fat system prompt: <b>31% error rate</b>. Three-step chain (classify → draft → verify): <b>9%</b>. The chain cost 2.4× the tokens and 1.8× the latency, but support tickets bounced back to us dropped by half.</p><p>My rule of thumb: chain when the task has distinct phases; stay single-shot when it's one transformation.</p>`},
+      {author:{name:'NovaByte',hue:190,role:'Mod'},time:'7h ago',likes:92,liked:false,
+       body:`<p>Chaining wins when you can <i>verify</i> an intermediate step. The verify step is where the magic is — it's basically a free self-critique. Without a checkable middle, you're just paying for extra hops.</p>`},
+      {author:{name:'ml_marta',hue:20,role:'Member'},time:'1h ago',likes:61,liked:false,
+       body:`<p>Counterpoint: every extra hop adds latency and a new failure mode. We got the same 9% with a single call plus a <code>verify</code> tool the model could call itself. Let the model decide when to think longer — that's what the reasoning tiers are for now.</p>`},
+    ]
+  },
+  {
+    id:4,cat:'local',
+    title:'Running a 70B locally: my quantization + hardware setup guide (2026 edition)',
+    author:{name:'quantqueen',hue:320,role:'Member'},
+    tags:['llama.cpp','quantization','homelab'],
+    created:'1d ago',last:'3h ago',views:15230,
+    posts:[
+      {author:{name:'quantqueen',hue:320,role:'Member'},time:'1d ago',likes:421,liked:false,
+       body:`<p>Full guide for anyone tired of the cloud. My setup: <b>2× RTX 3090 (38 GB total)</b>, 128 GB DDR4, and a 70B at <code>q4_k_m</code>. Generation speed: <b>~14 tok/s</b> with 32k context. The command that works:</p><pre>./llama-server \\
+  -m llama-4-70b-q4_k_m.gguf \\
+  -ngl 99 -c 32768 \\
+  --flash-attn -b 512</pre><p>Flash attention is the difference between "usable" and "I can actually live with this." KV cache at 32k eats ~11 GB — budget for it.</p>`},
+      {author:{name:'bitbender',hue:150,role:'Member'},time:'20h ago',likes:133,liked:false,
+       body:`<p>How's the context cost in practice? 32k on a 70B eats RAM fast. I run 16k and it's plenty for chat — do you actually use the full context, or is it just there for emergencies?</p>`},
+      {author:{name:'CodeWraith',hue:210,role:'Member'},time:'3h ago',likes:77,liked:false,
+       body:`<p>For anyone on a single GPU: <code>q3_k_s</code> + <code>--mmap</code> gets a 70B into 24 GB with surprisingly little quality loss for chat. It's not for coding, but for a local assistant it's shockingly good.</p>`},
+    ]
+  },
+  {
+    id:5,cat:'agents',hot:true,
+    title:'Show off your AI agent that actually does useful work',
+    author:{name:'ml_marta',hue:20,role:'Member'},
+    tags:['agents','automation','show-and-tell'],
+    created:'2d ago',last:'12m ago',views:22410,
+    posts:[
+      {author:{name:'ml_marta',hue:20,role:'Member'},time:'2d ago',likes:389,liked:false,
+       body:`<p>Mine triages our bug reports: reads the issue, reproduces it in a sandbox, and files a PR with a <b>failing test</b> attached. Triage went from days to hours. The failing test is the killer feature — engineers trust a repro they can run.</p>`},
+      {author:{name:'bitbender',hue:150,role:'Member'},time:'1d ago',likes:244,liked:false,
+       body:`<p>Mine watches my homelab. It correlates Zabbix alerts with recent git deploys and tells me which commit broke what. It has never been wrong twice in a row. (It has been wrong once, and I still have the screenshot.)</p>`},
+      {author:{name:'pixelwitch',hue:300,role:'Member'},time:'18h ago',likes:156,liked:false,
+       body:`<p>A "second brain" agent: reads my inbox, calendar and notes, then writes a daily brief before my coffee is done. It even flags the one email I keep ignoring. It's right. I'm ignoring it.</p>`},
+      {author:{name:'NovaByte',hue:190,role:'Mod'},time:'12m ago',likes:201,liked:false,
+       body:`<p>Great stuff, everyone. Reminder for anyone building: keep your agents on a leash. Sandboxes, allowlists, and a human in the loop for anything that spends money or deletes data. The fun part is the autonomy; the boring part is the guardrails — do both.</p>`},
+    ]
+  },
+  {
+    id:6,cat:'art',
+    title:'Flux vs. SD4 for product photography — blind test results',
+    author:{name:'pixelwitch',hue:300,role:'Member'},
+    tags:['flux','sd4','photography'],
+    created:'3d ago',last:'6h ago',views:9870,
+    posts:[
+      {author:{name:'pixelwitch',hue:300,role:'Member'},time:'3d ago',likes:198,liked:false,
+       body:`<p>Ran a blind test with 12 art directors: 40 product shots, 20 per model, no labels. Result: <b>Flux won lighting realism 9–3</b>, SD4 won style control 8–4. If you're shooting "it looks like a real photo studio," Flux. If you need a specific art direction nailed, SD4.</p>`},
+      {author:{name:'artdeco_ai',hue:120,role:'Member'},time:'6h ago',likes:74,liked:false,
+       body:`<p>Matches my experience. One tip: Flux's lighting wins come from <i>describing the light source</i>, not the mood. "Softbox at 45°, slight rim light" beats "cinematic, moody, premium" every single time.</p>`},
+    ]
+  },
+  {
+    id:7,cat:'water',
+    title:'What\'s on your desk? AI workstation thread 🖥️',
+    author:{name:'bitbender',hue:150,role:'Member'},
+    tags:['setup','hardware','show-and-tell'],
+    created:'4d ago',last:'2h ago',views:11020,
+    posts:[
+      {author:{name:'bitbender',hue:150,role:'Member'},time:'4d ago',likes:142,liked:false,
+       body:`<p>Dual 3090 rig, 128 GB RAM, a mechanical keyboard that sounds like a 1970s typewriter, and a second monitor that only ever shows Grafana. The GPU fans are my white noise machine. My cat has claimed the CPU cooler as a bed. We're all fine.</p>`},
+      {author:{name:'ml_marta',hue:20,role:'Member'},time:'2h ago',likes:97,liked:false,
+       body:`<p>Macs all the way. 128 GB unified memory, and I'm not sorry. I can't run a 70B, but I can run seven 8Bs and pretend I'm a research lab. The fans never spin up. It's suspicious.</p>`},
+    ]
+  },
+  {
+    id:8,cat:'show',
+    title:'I built a voice assistant that runs 100% offline on a Raspberry Pi 5',
+    author:{name:'bitbender',hue:150,role:'Member'},
+    tags:['raspberry-pi','offline','voice'],
+    created:'5d ago',last:'1d ago',views:18760,
+    posts:[
+      {author:{name:'bitbender',hue:150,role:'Member'},time:'5d ago',likes:512,liked:false,
+       body:`<p>Whisper-tiny for STT, a 3B model for the brain, Piper for TTS. Total power draw: <b>8 watts</b>. It answers questions, controls my lights, and never phones home. Total build cost: less than one month of a cloud API subscription.</p><p>Full parts list and wiring diagram in the comments of my blog — link in profile.</p>`},
+      {author:{name:'NovaByte',hue:190,role:'Mod'},time:'4d ago',likes:167,liked:false,
+       body:`<p>This is the kind of project that makes this forum great. What's the end-to-end latency, from end of speech to start of reply?</p>`},
+      {author:{name:'bitbender',hue:150,role:'Member'},time:'1d ago',likes:121,liked:false,
+       body:`<p>~1.8 seconds. Feels snappy enough for a kitchen. The trick was streaming the STT chunks so TTS can start before the full sentence is parsed. It's not magic, it's just patience and a small model.</p>`},
+    ]
+  },
+];
+
+const ONLINE=[
+  {name:'NovaByte',hue:190},{name:'quantqueen',hue:320},{name:'DrTensor',hue:265},
+  {name:'bitbender',hue:150},{name:'pixelwitch',hue:300},{name:'ml_marta',hue:20},
+];
+
+/* ================= STATE & HELPERS ================= */
+const $=s=>document.querySelector(s);
+const state={view:'home',cat:'all',tab:'latest',query:'',openThread:null};
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':''+n;
+const initials=n=>n.split(/[\s_]+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const escapeHtml=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const threadLikes=t=>t.posts.reduce((s,p)=>s+p.likes,0);
+const hotScore=t=>(t.posts.length-1)*3+threadLikes(t)/10;
+let toastTimer=null;
+function toast(msg){
+  const el=$('#toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+/* ================= RENDER: CATEGORIES ================= */
+function renderCats(){
+  const counts={};
+  THREADS.forEach(t=>counts[t.cat]=(counts[t.cat]||0)+1);
+  let html=`<button class="cat-item ${state.cat==='all'?'active':''}" data-cat="all">
+    <span class="cat-dot" style="color:#fff"></span>All Threads
+    <span class="cat-count">${THREADS.length}</span></button>`;
+  CATEGORIES.forEach(c=>{
+    html+=`<button class="cat-item ${state.cat===c.id?'active':''}" data-cat="${c.id}">
+      <span class="cat-dot" style="color:${c.color}"></span>${c.icon} ${c.name}
+      <span class="cat-count">${counts[c.id]||0}</span></button>`;
+  });
+  $('#catNav').innerHTML=html;
+}
+
+/* ================= RENDER: THREAD LIST ================= */
+function visibleThreads(){
+  let list=THREADS.filter(t=>{
+    if(state.cat!=='all'&&t.cat!==state.cat)return false;
+    if(state.query){
+      const q=state.query.toLowerCase();
+      const hay=(t.title+' '+t.tags.join(' ')+' '+t.author.name).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  if(state.tab==='top')list.sort((a,b)=>threadLikes(b)-threadLikes(a));
+  else if(state.tab==='hot')list.sort((a,b)=>hotScore(b)-hotScore(a));
+  else list.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  return list;
+}
+function threadCard(t){
+  const c=CAT_MAP[t.cat];
+  const replies=t.posts.length-1;
+  return `<article class="thread-card glass reveal" style="--cat-color:${c.color};--hue:${t.author.hue}" data-id="${t.id}">
+    <div class="t-avatar avatar-grad">${initials(t.author.name)}</div>
+    <div class="t-main">
+      <div class="t-title">${t.title}</div>
+      <div class="t-meta">
+        ${t.pinned?'<span class="badge pin">📌 Pinned</span>':''}
+        ${t.hot?'<span class="badge hot">🔥 Hot</span>':''}
+        <span class="author">${t.author.name}</span>
+        <span>in</span><span style="color:${c.color};font-weight:600">${c.name}</span>
+        <span>·</span><span>${t.last}</span>
+        ${t.tags.map(tag=>`<span class="tag">#${tag}</span>`).join('')}
+      </div>
+    </div>
+    <div class="t-stats">
+      <span class="t-stat">💬 <b>${replies}</b> replies</span>
+      <span class="t-stat">⚡ <b>${fmt(threadLikes(t))}</b> likes</span>
+      <span class="t-stat">👁 <b>${fmt(t.views)}</b> views</span>
+    </div>
+  </article>`;
+}
+function renderThreads(){
+  const list=visibleThreads();
+  $('#feedTitle').textContent=list.length+(list.length===1?' thread':' threads');
+  if(!list.length){
+    $('#threadList').innerHTML=`<div class="empty glass">
+      <div class="big">🛰️</div>
+      <div>No threads found in this frequency band.</div>
+      <button class="btn btn-neon" onclick="openModal()">Be the first to spark one ⚡</button>
+    </div>`;
+    return;
+  }
+  $('#threadList').innerHTML=list.map(threadCard).join('');
+  observeReveals();
+}
+
+/* ================= RENDER: THREAD VIEW ================= */
+function postHTML(tid,i,p){
+  return `<article class="post glass reveal" style="--hue:${p.author.hue}">
+    <div class="post-head">
+      <div class="post-avatar avatar-grad">${initials(p.author.name)}</div>
+      <div class="post-author">${p.author.name}${p.author.role?`<span class="post-role">${p.author.role}</span>`:''}</div>
+      <div class="post-time">${p.time}</div>
+    </div>
+    <div class="post-body">${p.body}</div>
+    <div class="post-foot">
+      <button class="like-btn ${p.liked?'liked':''}" data-tid="${tid}" data-i="${i}">
+        <span class="bolt">⚡</span><span class="like-count">${p.likes}</span>
+      </button>
+      <button class="like-btn" data-quote>↩ Quote</button>
+    </div>
+  </article>`;
+}
+function openThread(id){
+  const t=THREADS.find(x=>x.id===id);
+  if(!t)return;
+  state.view='thread';state.openThread=id;
+  t.views++;
+  $('#homeView').hidden=true;
+  const tv=$('#threadView');tv.hidden=false;
+  const c=CAT_MAP[t.cat];
+  $('#threadContent').innerHTML=`
+    <div class="thread-hero glass" style="--cat-color:${c.color}">
+      <div class="t-meta">
+        <span class="badge" style="color:${c.color};border-color:${c.color}66;background:${c.color}14">${c.icon} ${c.name}</span>
+        ${t.tags.map(tag=>`<span class="tag">#${tag}</span>`).join('')}
+      </div>
+      <h2>${t.title}</h2>
+      <div class="t-meta" style="margin-top:12px">
+        <span class="author">${t.author.name}</span><span>·</span><span>${t.created}</span>
+        <span>·</span><span>${fmt(t.views)} views</span>
+        <span>·</span><span>${t.posts.length-1} replies</span>
+      </div>
+    </div>
+    ${t.posts.map((p,i)=>postHTML(t.id,i,p)).join('')}`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  observeReveals();
+}
+function closeThread(){
+  state.view='home';state.openThread=null;
+  $('#threadView').hidden=true;
+  $('#homeView').hidden=false;
+  renderThreads();
+}
+
+/* ================= RENDER: SIDEBARS ================= */
+function renderTrending(){
+  const top=[...THREADS].sort((a,b)=>threadLikes(b)-threadLikes(a)).slice(0,4);
+  $('#trending').innerHTML=top.map((t,i)=>`
+    <div class="trend-item" data-id="${t.id}">
+      <div class="trend-rank">${String(i+1).padStart(2,'0')}</div>
+      <div>
+        <div class="trend-title">${t.title}</div>
+        <div class="trend-meta">⚡ ${fmt(threadLikes(t))} likes · 💬 ${t.posts.length-1} replies</div>
+      </div>
+    </div>`).join('');
+}
+function renderOnline(){
+  $('#onlineList').innerHTML=ONLINE.map(u=>`
+    <div class="online-row">
+      <div class="mini-avatar avatar-grad" style="--hue:${u.hue}">${initials(u.name)}</div>
+      <span class="online-name">${u.name}</span>
+      <span class="online-dot"></span>
+    </div>`).join('');
+}
+
+/* ================= REVEAL ON SCROLL ================= */
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(en.isIntersecting){en.target.classList.add('visible');io.unobserve(en.target);}
+}),{threshold:.06});
+function observeReveals(){
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el=>io.observe(el));
+}
+
+/* ================= EVENTS ================= */
+$('#catNav').addEventListener('click',e=>{
+  const btn=e.target.closest('.cat-item');
+  if(!btn)return;
+  state.cat=btn.dataset.cat;
+  if(state.view!=='home')closeThread();
+  renderCats();renderThreads();
+});
+$('#tabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.tab');
+  if(!btn)return;
+  state.tab=btn.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===btn));
+  renderThreads();
+});
+$('#searchInput').addEventListener('input',e=>{
+  state.query=e.target.value.trim();
+  if(state.view!=='home')closeThread();
+  renderThreads();
+});
+$('#threadList').addEventListener('click',e=>{
+  const card=e.target.closest('.thread-card');
+  if(card)openThread(+card.dataset.id);
+});
+$('#trending').addEventListener('click',e=>{
+  const item=e.target.closest('.trend-item');
+  if(item)openThread(+item.dataset.id);
+});
+$('#threadContent').addEventListener('click',e=>{
+  const like=e.target.closest('.like-btn[data-tid]');
+  if(like){
+    const t=THREADS.find(x=>x.id==like.dataset.tid);
+    const p=t.posts[+like.dataset.i];
+    p.liked=!p.liked;p.likes+=p.liked?1:-1;
+    like.classList.toggle('liked',p.liked);
+    like.querySelector('.like-count').textContent=p.likes;
+    return;
+  }
+  if(e.target.closest('[data-quote]'))toast('Quoting is coming soon ✨');
+});
+$('#backBtn').addEventListener('click',closeThread);
+$('#logoHome').addEventListener('click',()=>{
+  state.cat='all';state.query='';$('#searchInput').value='';
+  if(state.view!=='home')closeThread();
+  renderCats();renderThreads();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+$('#replyBtn').addEventListener('click',()=>{
+  const ta=$('#replyText');
+  const v=ta.value.trim();
+  if(!v){toast('Write something first ✍️');return;}
+  const t=THREADS.find(x=>x.id===state.openThread);
+  t.posts.push({author:ME,time:'just now',likes:0,liked:false,body:`<p>${escapeHtml(v)}</p>`});
+  t.last='just now';
+  ta.value='';
+  openThread(t.id);
+  renderTrending();
+  toast('Reply posted ⚡');
+});
+
+/* ---- modal ---- */
+function openModal(){
+  $('#modalBackdrop').classList.add('open');
+  setTimeout(()=>$('#fTitle').focus(),120);
+}
+function closeModal(){$('#modalBackdrop').classList.remove('open');}
+$('#newThreadBtn').addEventListener('click',openModal);
+$('#cancelBtn').addEventListener('click',closeModal);
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+$('#threadForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#fTitle').value.trim();
+  const cat=$('#fCat').value;
+  const body=$('#fBody').value.trim();
+  const tags=$('#fTags').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean).slice(0,4);
+  if(!title||!body){toast('Title and content are required ✍️');return;}
+  const t={
+    id:Date.now(),cat,title,author:ME,tags,
+    created:'just now',last:'just now',views:1,
+    posts:[{author:ME,time:'just now',likes:0,liked:false,
+      body:`<p>${escapeHtml(body).replace(/\n/g,'</p><p>')}</p>`}]
+  };
+  THREADS.unshift(t);
+  e.target.reset();
+  closeModal();
+  state.cat='all';state.tab='latest';state.query='';$('#searchInput').value='';
+  document.querySelectorAll('.tab').forEach(t2=>t2.classList.toggle('active',t2.dataset.tab==='latest'));
+  renderCats();renderTrending();
+  openThread(t.id);
+  toast('Thread published 🚀');
+});
+$('#bellBtn').addEventListener('click',()=>toast('No new notifications — the bots are quiet tonight 🌙'));
+
+/* ================= HERO: COUNT-UP + TYPEWRITER ================= */
+function countUp(el,target){
+  const dur=1400,start=performance.now();
+  function step(now){
+    const p=Math.min(1,(now-start)/dur);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=fmt(Math.round(target*e));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+countUp($('#statMembers'),48213);
+countUp($('#statThreads'),12480);
+countUp($('#statOnline'),3902);
+
+const phrases=['discuss the latest models','share your prompts','show off your builds','debate the fine-tuning wars','break things together'];
+let pi=0,ci=0,deleting=false;
+function type(){
+  const el=$('#typeText');
+  const word=phrases[pi];
+  if(!deleting){
+    ci++;
+    el.textContent=word.slice(0,ci);
+    if(ci===word.length){deleting=true;setTimeout(type,1900);return;}
+    setTimeout(type,72);
+  }else{
+    ci--;
+    el.textContent=word.slice(0,ci);
+    if(ci===0){deleting=false;pi=(pi+1)%phrases.length;}
+    setTimeout(type,36);
+  }
+}
+type();
+
+/* ================= PARTICLE BACKGROUND ================= */
+const canvas=document.getElementById('bg');
+const ctx=canvas.getContext('2d');
+let W,H,parts=[];
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+addEventListener('resize',resize);resize();
+const N=Math.min(85,Math.floor(W*H/19000));
+for(let i=0;i<N;i++){
+  parts.push({
+    x:Math.random()*W,y:Math.random()*H,
+    vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+    r:Math.random()*1.8+.6,
+    hue:Math.random()<.55?187:(Math.random()<.5?300:265)
+  });
+}
+const mouse={x:-9999,y:-9999};
+addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+addEventListener('mouseleave',()=>{mouse.x=-9999;mouse.y=-9999;});
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);
+    if(d<120&&d>0){p.x+=dx/d*.55;p.y+=dy/d*.55;}
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle=`hsla(${p.hue},100%,68%,.75)`;
+    ctx.fill();
+  }
+  for(let i=0;i<N;i++){
+    for(let j=i+1;j<N;j++){
+      const a=parts[i],b=parts[j];
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<130){
+        ctx.strokeStyle=`hsla(200,100%,72%,${(1-d/130)*.13})`;
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* ================= INIT ================= */
+$('#fCat').innerHTML=CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+renderCats();
+renderThreads();
+renderTrending();
+renderOnline();
+</script>
+</body>
+</html>

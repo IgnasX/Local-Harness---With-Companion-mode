@@ -1,0 +1,27 @@
+cases:
+  - name: echo-file
+    prompt: Create a file named hello.txt whose entire contents are the word hello
+    expect:
+      done: true
+      files:
+        hello.txt: hello
+
+  - name: list-workspace
+    prompt: List the files in the workspace with the ls tool, then call done and mention at least one name you saw.
+    setup:
+      files:
+        marker.txt: present
+    expect:
+      done: true
+      summary_contains: marker
+
+  - name: read-and-note
+    prompt: Read poem.txt. Then write note.txt containing the word river. Then call done.
+    setup:
+      files:
+        poem.txt: |
+          The river cuts the valley quiet.
+    expect:
+      done: true
+      files:
+        note.txt: river

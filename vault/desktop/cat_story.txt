@@ -1,0 +1,4 @@
+cat: cat_story.txt
+
+CONTENTS
+The story begins with a curious cat exploring the quiet corner of the house.

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Traveller
+Comment=Talk to a local model on this machine
+Exec=bash -c 'ROOT="$(dirname "$(readlink -f "$1")")"; exec "$ROOT/bin/traveller"' dummy %k
+Icon=harness/static/favicon-512.png
+Path=
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=true

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VAULT="$ROOT/vault"
+APP="${OBSIDIAN_APP:-$HOME/Applications/Obsidian-1.13.7.AppImage}"
+if [[ ! -x "$APP" && -f "$APP" ]]; then
+  chmod +x "$APP"
+fi
+if [[ ! -x "$APP" ]]; then
+  echo "Obsidian AppImage not found at $APP" >&2
+  echo "Download: https://obsidian.md/download" >&2
+  exit 1
+fi
+exec "$APP" "$VAULT"

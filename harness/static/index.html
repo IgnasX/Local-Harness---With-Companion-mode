@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Linux Traveller</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-view="city">
+  <div class="stage" aria-hidden="true">
+    <div class="vista" id="vista"></div>
+    <div class="grain"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+    <canvas id="dust" class="dust"></canvas>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="brand">
+        <div class="mark"></div>
+        <div>
+          <div class="name">LINUX TRAVELLER</div>
+          <div class="sub" id="hwLabel">uplink idle</div>
+        </div>
+      </div>
+      <div class="side-actions">
+        <button class="new-chat" id="newChat" type="button">New channel</button>
+        <div class="side-row">
+          <button class="ghost library-btn glow-library" id="libraryBtn" type="button">Library</button>
+          <button class="ghost library-btn glow-memory" id="memoryBtn" type="button">Memory</button>
+        </div>
+        <div class="side-row tight">
+          <button class="ghost library-btn glow-vault" id="vaultBtn" type="button">Vault</button>
+          <button class="ghost library-btn glow-pack" id="packBtn" type="button">Pack</button>
+          <button class="ghost library-btn glow-unpack" id="unpackBtn" type="button">Unpack</button>
+        </div>
+        <a class="ghost library-btn glow-companion" href="/companion">Companion</a>
+      </div>
+      <div class="channels-block">
+        <div class="label">channels</div>
+        <input id="channelFilter" class="channel-filter" type="search" placeholder="Filter channels…" />
+        <nav class="threads" id="threads"></nav>
+      </div>
+      <div class="label">hull</div>
+      <dl class="specs" id="specs"></dl>
+      <div class="sidebar-foot">
+        <label class="agent-toggle">
+          <input type="checkbox" id="agentMode" />
+          <span class="agent-toggle-ui">Agent uplink</span>
+        </label>
+        <p class="hint" id="serverHint">scanning local models…</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top glass">
+        <button class="ghost menu" id="menuBtn" type="button" aria-label="Chats">☰</button>
+        <div class="hud-clock" id="clock">
+          <span id="clockDate">---- -- --</span>
+          <span id="clockTime">00:00:00</span>
+        </div>
+        <div class="model-dd backend-dd" id="backendDd">
+          <button type="button" class="model-dd-btn" id="backendBtn" title="Inference backend">backend</button>
+        </div>
+        <div class="model-dd" id="modelDd">
+          <button type="button" class="model-dd-btn" id="modelBtn">— select —</button>
+        </div>
+        <button type="button" class="ghost eject-btn" id="mountBtn" title="Load the selected model">Mount</button>
+        <button type="button" class="ghost eject-btn" id="ejectBtn" title="Unload model from RAM">Eject</button>
+        <div class="steps-hud" id="stepsHud" title="Agent step budget">
+          <button type="button" class="step-btn" data-steps="8">8</button>
+          <button type="button" class="step-btn" data-steps="16">16</button>
+          <button type="button" class="step-btn" data-steps="32">32</button>
+        </div>
+        <span class="mount" id="mountHint"></span>
+        <span class="dot" id="liveDot" title="server"></span>
+      </header>
+
+      <section class="thread" id="thread"></section>
+      <button type="button" class="jump-latest" id="jumpLatest" hidden>↓ latest</button>
+      <template id="emptyTpl">
+        <div class="empty glass">
+          <p class="kicker">observation deck · local inference</p>
+          <h1>Talk to a model on this machine.</h1>
+          <p>Pick a view. Type. Nothing leaves the room.</p>
+        </div>
+      </template>
+
+      <div class="bottom">
+        <div class="ctx-rail" id="ctxRail" title="this chat vs model window">
+          <div class="ctx-track"><div class="ctx-fill" id="ctxFill"></div></div>
+          <span id="ctxLabel">ctx 0%</span>
+        </div>
+        <div class="views" id="views" role="tablist" aria-label="Views">
+          <button type="button" data-view="city" class="view-btn on">City</button>
+          <button type="button" data-view="orbit" class="view-btn">Orbit</button>
+          <button type="button" data-view="clouds" class="view-btn">Clouds</button>
+          <button type="button" data-view="storm" class="view-btn">Storm</button>
+          <button type="button" data-view="flash" class="view-btn">Flash</button>
+        </div>
+        <form class="composer glass" id="form">
+          <div class="attach-strip" id="attachStrip" hidden></div>
+          <textarea id="input" rows="1" placeholder="Transmit…" autofocus></textarea>
+          <div class="composer-actions">
+            <input id="fileInput" type="file" hidden accept="image/*,.pdf,application/pdf" multiple />
+            <input id="unpackInput" type="file" hidden accept=".zip,application/zip" />
+            <button type="button" class="ghost" id="attachBtn" title="Attach image or PDF">Attach</button>
+            <button type="button" class="ghost stop-btn" id="stopBtn" hidden title="Stop generation (Esc)">Stop</button>
+            <button type="submit" id="sendBtn">Send</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div class="model-dd-list glass" id="backendList" hidden></div>
+  <div class="model-dd-list glass" id="modelList" hidden></div>
+
+  <div class="modal" id="renameModal" hidden>
+    <div class="modal-backdrop" id="renameBackdrop"></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+      <p class="kicker">designate</p>
+      <h2 id="renameTitle">Rename channel</h2>
+      <input id="renameInput" class="modal-input" type="text" maxlength="80" />
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="renameNo">Hold</button>
+        <button type="button" class="new-chat" id="renameYes">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="memoryModal" hidden>
+    <div class="modal-backdrop" id="memoryBackdrop"></div>
+    <div class="modal-card glass library-card" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+      <p class="kicker">long-term memory</p>
+      <h2 id="memoryTitle">Memory</h2>
+      <p class="modal-body">Facts persist across channels. Traveller also searches past chats when you ask.</p>
+      <div class="memory-pin">
+        <input id="memoryInput" class="modal-input" type="text" maxlength="240" placeholder="Remember that…" />
+        <button type="button" class="new-chat" id="memoryPin">Pin</button>
+      </div>
+      <input id="memorySearch" class="modal-input" type="search" placeholder="Search memory and chats…" />
+      <div class="library-list" id="memoryFacts"></div>
+      <div class="library-list" id="memoryChats"></div>
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="memoryClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="libraryModal" hidden>
+    <div class="modal-backdrop" id="libraryBackdrop"></div>
+    <div class="modal-card glass library-card" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+      <p class="kicker">long-term memory</p>
+      <h2 id="libraryTitle">Library</h2>
+      <input id="librarySearch" class="modal-input" type="search" placeholder="Search title or contents…" />
+      <div class="library-list" id="libraryList"></div>
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="libraryClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" id="confirmBackdrop"></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <p class="kicker" id="confirmKicker">purge channel</p>
+      <h2 id="confirmTitle">Delete this channel?</h2>
+      <p class="modal-body" id="confirmBody"></p>
+      <pre class="modal-code" id="confirmCode" hidden></pre>
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="confirmNo">Hold</button>
+        <button type="button" class="danger" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

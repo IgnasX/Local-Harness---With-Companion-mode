@@ -1,0 +1,67 @@
+.lh-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 12px 12px;
+  gap: 8px;
+}
+
+.lh-status {
+  font-size: 11px;
+  opacity: 0.75;
+  font-family: var(--font-monospace);
+}
+
+.lh-status.ok { color: var(--color-green); }
+.lh-status.bad { color: var(--color-red); }
+
+.lh-log {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--background-primary);
+}
+
+.lh-msg { margin: 0 0 12px; }
+.lh-who {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 4px;
+}
+.lh-who-model {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-bubble {
+  white-space: pre-wrap;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.lh-msg.user .lh-bubble { color: var(--text-normal); }
+.lh-msg.error .lh-bubble { color: var(--text-error); }
+
+.lh-row { display: flex; gap: 6px; align-items: flex-end; }
+.lh-row textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  resize: vertical;
+}
+
+.lh-toggles {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+}

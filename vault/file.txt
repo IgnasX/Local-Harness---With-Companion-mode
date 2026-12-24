@@ -1,0 +1,2 @@
+write path=/home/ignas/local-harness/vault/file.txt
+done
